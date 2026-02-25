@@ -1,0 +1,265 @@
+'use strict';
+
+
+
+// element toggle function
+const elementToggleFunc = function (elem) { elem.classList.toggle("active"); }
+
+
+
+// sidebar variables
+const sidebar = document.querySelector("[data-sidebar]");
+const sidebarBtn = document.querySelector("[data-sidebar-btn]");
+
+// sidebar toggle functionality for mobile
+sidebarBtn.addEventListener("click", function () { elementToggleFunc(sidebar); });
+
+
+
+// testimonials variables
+const testimonialsItem = document.querySelectorAll(".content-card[data-testimonials-item]");
+const modalContainer = document.querySelector("[data-modal-container]");
+const modalCloseBtn = document.querySelector("[data-modal-close-btn]");
+const overlay = document.querySelector("[data-overlay]");
+
+// modal variable
+const modalImg = document.querySelector("[data-modal-img]");
+const modalTitle = document.querySelector("[data-modal-title]");
+const modalText = document.querySelector("[data-modal-text]");
+const modalDate = document.querySelector("[data-modal-date]");
+
+// modal toggle function
+const testimonialsModalFunc = function () {
+  modalContainer.classList.toggle("active");
+  overlay.classList.toggle("active");
+}
+
+// add click event to all modal items
+for (let i = 0; i < testimonialsItem.length; i++) {
+
+  testimonialsItem[i].addEventListener("click", function () {
+
+    modalImg.src = this.querySelector("[data-testimonials-avatar]").src;
+    modalImg.alt = this.querySelector("[data-testimonials-avatar]").alt;
+    modalTitle.innerHTML = this.querySelector("[data-testimonials-title]").innerHTML;
+    modalText.innerHTML = this.querySelector("[data-testimonials-text]").innerHTML;
+    
+    // Get the date from the testimonial item
+    if (this.dataset && this.dataset.testimonialsDate) {
+      const testimonialDate = this.dataset.testimonialsDate;
+      modalDate.innerHTML = testimonialDate;
+      modalDate.setAttribute("datetime", testimonialDate.replace(/,/g, ''));
+    }
+
+    testimonialsModalFunc();
+
+  });
+
+}
+
+// add click event to modal close button
+modalCloseBtn.addEventListener("click", testimonialsModalFunc);
+overlay.addEventListener("click", testimonialsModalFunc);
+
+
+
+// custom select variables
+const select = document.querySelector("[data-select]");
+const selectItems = document.querySelectorAll("[data-select-item]");
+const selectValue = document.querySelector("[data-selecct-value]");
+const filterBtn = document.querySelectorAll("[data-filter-btn]");
+
+select.addEventListener("click", function () { elementToggleFunc(this); });
+
+// add event in all select items
+for (let i = 0; i < selectItems.length; i++) {
+  selectItems[i].addEventListener("click", function () {
+
+    let selectedValue = this.innerText.toLowerCase();
+    selectValue.innerText = this.innerText;
+    elementToggleFunc(select);
+    filterFunc(selectedValue);
+
+  });
+}
+
+// filter variables
+const filterItems = document.querySelectorAll("[data-filter-item]");
+
+const filterFunc = function (selectedValue) {
+
+  for (let i = 0; i < filterItems.length; i++) {
+
+    if (selectedValue === "all") {
+      filterItems[i].classList.add("active");
+    } else if (selectedValue === filterItems[i].dataset.category) {
+      filterItems[i].classList.add("active");
+    } else {
+      filterItems[i].classList.remove("active");
+    }
+
+  }
+
+}
+
+// add event in all filter button items for large screen
+let lastClickedBtn = filterBtn[0];
+
+for (let i = 0; i < filterBtn.length; i++) {
+
+  filterBtn[i].addEventListener("click", function () {
+
+    let selectedValue = this.innerText.toLowerCase();
+    selectValue.innerText = this.innerText;
+    filterFunc(selectedValue);
+
+    lastClickedBtn.classList.remove("active");
+    this.classList.add("active");
+    lastClickedBtn = this;
+
+  });
+
+}
+
+
+
+// contact form variables
+const form = document.querySelector("[data-form]");
+const formInputs = document.querySelectorAll("[data-form-input]");
+const formBtn = document.querySelector("[data-form-btn]");
+const formFeedback = document.querySelector("[data-form-feedback]");
+
+// add event to all form input field
+for (let i = 0; i < formInputs.length; i++) {
+  formInputs[i].addEventListener("input", function () {
+
+    // check form validation
+    if (form.checkValidity()) {
+      formBtn.removeAttribute("disabled");
+    } else {
+      formBtn.setAttribute("disabled", "");
+    }
+
+  });
+}
+
+// Form submission handler
+form.addEventListener("submit", function (e) {
+  e.preventDefault(); // Prevent the default form submission
+  
+  // Disable the button to prevent multiple submissions
+  formBtn.setAttribute("disabled", "");
+  formBtn.innerHTML = '<ion-icon name="hourglass-outline"></ion-icon><span>Sending...</span>';
+  
+  // Get form data
+  const formData = {
+    from_name: form.querySelector('input[name="fullname"]').value,
+    from_email: form.querySelector('input[name="email"]').value,
+    message: form.querySelector('textarea[name="message"]').value
+  };
+  
+  // Send email using Email.js
+  // Replace these with your actual Email.js credentials
+  const serviceID = 'service_zqtzqjl'; // e.g., 'gmail'
+  const templateID = 'template_ibtkekq'; // e.g., 'template_abc123'
+  const userID = 'QAsG7RKLC3IBhNo9D'; // Your Email.js public key
+  
+  emailjs.send(serviceID, templateID, formData, userID)
+    .then(() => {
+      // Reset the form
+      form.reset();
+      
+      // Reset the button
+      formBtn.innerHTML = '<ion-icon name="paper-plane"></ion-icon><span>Send Message</span>';
+      
+      // Show the success feedback message
+      formFeedback.style.display = "block";
+      setTimeout(() => {
+        formFeedback.classList.add("visible");
+        
+        // Scroll to the feedback message on mobile devices
+        if (window.innerWidth <= 768) {
+          const feedbackPosition = formFeedback.getBoundingClientRect().top + window.pageYOffset - 20;
+          window.scrollTo({
+            top: feedbackPosition,
+            behavior: 'smooth'
+          });
+        }
+      }, 10);
+      
+      // Hide the feedback message after 5 seconds
+      setTimeout(() => {
+        formFeedback.classList.remove("visible");
+        setTimeout(() => {
+          formFeedback.style.display = "none";
+        }, 300);
+      }, 5000);
+    })
+    .catch((error) => {
+      // Handle error
+      console.error('Email sending failed:', error);
+      
+      // Reset the button
+      formBtn.innerHTML = '<ion-icon name="paper-plane"></ion-icon><span>Send Message</span>';
+      formBtn.removeAttribute("disabled");
+      
+      // Get the feedback element and its content
+      const feedbackContent = formFeedback.querySelector('.form-feedback-content');
+      const originalContent = feedbackContent.innerHTML; // Store original content
+      
+      // Change the feedback message to show error
+      feedbackContent.innerHTML = `
+        <ion-icon name="alert-circle-outline" class="feedback-icon" style="color: #e25858;"></ion-icon>
+        <p>Failed to send message. Please try again later.</p>
+      `;
+      
+      // Show the error feedback message with the same animation
+      formFeedback.style.display = "block";
+      setTimeout(() => {
+        formFeedback.classList.add("visible");
+        
+        // Scroll to the feedback message on mobile devices
+        if (window.innerWidth <= 768) {
+          const feedbackPosition = formFeedback.getBoundingClientRect().top + window.pageYOffset - 20;
+          window.scrollTo({
+            top: feedbackPosition,
+            behavior: 'smooth'
+          });
+        }
+      }, 10);
+      
+      // Hide the feedback message after 5 seconds and restore original content
+      setTimeout(() => {
+        formFeedback.classList.remove("visible");
+        setTimeout(() => {
+          formFeedback.style.display = "none";
+          // Restore the original success message for next time
+          feedbackContent.innerHTML = originalContent;
+        }, 300);
+      }, 5000);
+    });
+});
+
+
+
+// page navigation variables
+const navigationLinks = document.querySelectorAll("[data-nav-link]");
+const pages = document.querySelectorAll("[data-page]");
+
+// add event to all nav link
+for (let i = 0; i < navigationLinks.length; i++) {
+  navigationLinks[i].addEventListener("click", function () {
+
+    for (let i = 0; i < pages.length; i++) {
+      if (this.innerHTML.toLowerCase() === pages[i].dataset.page) {
+        pages[i].classList.add("active");
+        navigationLinks[i].classList.add("active");
+        window.scrollTo(0, 0);
+      } else {
+        pages[i].classList.remove("active");
+        navigationLinks[i].classList.remove("active");
+      }
+    }
+
+  });
+}
